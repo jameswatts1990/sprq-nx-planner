@@ -11,6 +11,7 @@ import { Note } from "@/components/ui/Note";
 import { invalidateScheduleRelated } from "@/lib/invalidateScheduleRelated";
 import { localWallTimeToUtcParts } from "@/utils/calendarDates";
 import { getOperatorName, OPERATOR_NAME_MAX, setOperatorName } from "@/utils/operatorName";
+import { tooLongMessage } from "@/utils/textLimit";
 
 import styles from "./ConfirmLoadedModal.module.css";
 
@@ -48,7 +49,8 @@ export function ConfirmLoadedModal({
 
   const parsed = parseLoadTime(loadTime);
   const timeValid = parsed !== null;
-  const nameValid = loadedBy.trim().length > 0;
+  const nameTooLong = tooLongMessage(loadedBy, OPERATOR_NAME_MAX);
+  const nameValid = loadedBy.trim().length > 0 && nameTooLong === null;
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -101,13 +103,14 @@ export function ConfirmLoadedModal({
         <input
           id="confirm-loaded-by"
           type="text"
-          className={styles.input}
+          className={`${styles.input} ${nameTooLong ? styles.invalid : ""}`}
           value={loadedBy}
           onChange={(e) => setLoadedBy(e.target.value)}
           placeholder="Who loaded the Revio"
-          maxLength={OPERATOR_NAME_MAX}
+          aria-invalid={nameTooLong != null}
           autoFocus={!loadedBy}
         />
+        {nameTooLong && <span className={styles.hint}>{nameTooLong}</span>}
       </div>
       <div className={styles.field}>
         <label className="fieldLabel" htmlFor="confirm-run-name">
