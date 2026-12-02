@@ -323,7 +323,7 @@ export function QcReviewSection({
     <section className={styles.group} aria-label="QC Review">
       <SectionHeading
         title="QC Review"
-        legend={data?.ok ? <Badge tone={QC_REVIEW_BADGE.tone}>{data.pending.length}</Badge> : undefined}
+        legend={data?.ok ? <Badge tone={QC_REVIEW_BADGE.tone}>{pending.length}</Badge> : undefined}
       />
 
       {review.isLoading && <div className="status">Checking MLWH for SMRT cells the QC team failed…</div>}
@@ -373,7 +373,7 @@ export function QcReviewSection({
             </div>
           )}
 
-          {data.ignored.length > 0 && (
+          {ignored.length > 0 && (
             <>
               <button
                 type="button"
@@ -385,7 +385,7 @@ export function QcReviewSection({
                   ▸
                 </span>
                 Ignored
-                <Badge>{data.ignored.length}</Badge>
+                <Badge>{ignored.length}</Badge>
               </button>
               {showIgnored && (
                 <div className={styles.rows}>

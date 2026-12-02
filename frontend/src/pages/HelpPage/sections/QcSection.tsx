@@ -120,7 +120,7 @@ export function QcSection() {
       <p>
         The <b>search box</b> filters every group as you type — by PacBio case number, internal report ID, owner, cell
         code or case summary, run, sample or instrument. It filters QC Review too, by run, well, SMRT cell barcode or
-        library tube. A case number matches with or without PacBio&apos;s leading
+        library tube, and its counts and <b>Ignored</b> list show only the matches. A case number matches with or without PacBio&apos;s leading
         zeros (00316913 or 316913), and the <b>Received / settled</b> group opens by itself when a match is in there.{" "}
         <b>Export CSV</b> downloads the cases shown (all of them when you&apos;re not searching) as a spreadsheet: case
         number, owner, stage, dates, acquisitions expected and credited — credited also as cells and trays — plus the
