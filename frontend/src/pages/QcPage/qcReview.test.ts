@@ -4,6 +4,7 @@ import type { QcReviewWell } from "@/types/qcReview";
 
 import {
   reviewCasePrefill,
+  reviewConflictText,
   reviewExpectedAcquisitions,
   reviewFailReason,
   reviewNothingText,
@@ -74,6 +75,21 @@ describe("QC Review helpers", () => {
     expect(reviewNothingText({ already_failed: 1, already_logged: 0, ignored: [well()] }, "3 Sep")).toBe(
       "Nothing to review: every SMRT cell the QC team failed since 3 Sep is already in RunNx or ignored.",
     );
+  });
+
+  it("explains an Ignore or Restore someone else already did, and nothing else", () => {
+    const w = well({});
+    expect(reviewConflictText("ignore", 409, w)).toBe(
+      "TRACTION-RUN-2589 · Plate 1 · A1 was already ignored by someone else. It's on the Ignored list.",
+    );
+    expect(reviewConflictText("restore", 404, w)).toBe(
+      "TRACTION-RUN-2589 · Plate 1 · A1 was already restored by someone else. It's back in QC Review.",
+    );
+    // Any other failure stays an error in place.
+    expect(reviewConflictText("ignore", 404, w)).toBeNull();
+    expect(reviewConflictText("restore", 409, w)).toBeNull();
+    expect(reviewConflictText("ignore", 500, w)).toBeNull();
+    expect(reviewConflictText("restore", undefined, w)).toBeNull();
   });
 
   it("pre-fills a case without a cell from the well, dated when the well finished", () => {
