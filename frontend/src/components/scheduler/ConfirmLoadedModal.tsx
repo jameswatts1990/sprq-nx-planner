@@ -4,14 +4,14 @@ import { useState } from "react";
 import { errorMessage } from "@/api/client";
 import { cyclesApi } from "@/api/cycles";
 import { clampLoadHour, fmtHour, LoadTimeDial } from "@/components/scheduler/LoadTimeDial";
+import { canConfirmLoaded, loadedByError } from "@/components/scheduler/confirmLoaded";
 import { formatLoadTime, parseLoadTime } from "@/components/scheduler/loadTime";
 import { RunNameWarning } from "@/components/shared/DuplicateWarnings";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Note } from "@/components/ui/Note";
 import { invalidateScheduleRelated } from "@/lib/invalidateScheduleRelated";
 import { localWallTimeToUtcParts } from "@/utils/calendarDates";
-import { getOperatorName, OPERATOR_NAME_MAX, setOperatorName } from "@/utils/operatorName";
-import { tooLongMessage } from "@/utils/textLimit";
+import { getOperatorName, setOperatorName } from "@/utils/operatorName";
 
 import styles from "./ConfirmLoadedModal.module.css";
 
@@ -49,8 +49,7 @@ export function ConfirmLoadedModal({
 
   const parsed = parseLoadTime(loadTime);
   const timeValid = parsed !== null;
-  const nameTooLong = tooLongMessage(loadedBy, OPERATOR_NAME_MAX);
-  const nameValid = loadedBy.trim().length > 0 && nameTooLong === null;
+  const nameTooLong = loadedByError(loadedBy);
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -82,7 +81,7 @@ export function ConfirmLoadedModal({
       confirmLabel="Confirm loaded"
       pendingLabel="Confirming…"
       pending={mutation.isPending}
-      confirmDisabled={!timeValid || !nameValid}
+      confirmDisabled={!canConfirmLoaded(loadedBy, timeValid)}
       error={mutation.isError ? errorMessage(mutation.error, "Couldn't mark the run as loaded.") : null}
       onCancel={onClose}
       onConfirm={() => mutation.mutate()}

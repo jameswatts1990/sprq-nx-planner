@@ -2,7 +2,7 @@ import { type ReactNode, useId } from "react";
 
 import { Button } from "./Button";
 import { Modal, ModalActions } from "./Modal";
-import { tooLongMessage } from "@/utils/textLimit";
+import { fieldTooLongMessage } from "@/utils/textLimit";
 
 import { Note } from "./Note";
 import styles from "./ConfirmModal.module.css";
@@ -73,8 +73,8 @@ export function ConfirmModal({
   onConfirm,
 }: ConfirmModalProps) {
   const fieldId = useId();
-  const inputTooLong = input?.maxLength != null ? tooLongMessage(input.value, input.maxLength) : null;
-  const textareaTooLong = textarea?.maxLength != null ? tooLongMessage(textarea.value, textarea.maxLength) : null;
+  const inputTooLong = fieldTooLongMessage(input);
+  const textareaTooLong = fieldTooLongMessage(textarea);
   return (
     <Modal onClose={pending ? () => {} : onCancel} title={title}>
       {children}
