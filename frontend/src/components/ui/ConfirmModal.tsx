@@ -10,6 +10,8 @@ export interface ConfirmModalTextareaProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  /** The server's limit for this field, so typing stops there instead of failing on save. */
+  maxLength?: number;
 }
 
 export interface ConfirmModalInputProps {
@@ -17,6 +19,8 @@ export interface ConfirmModalInputProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  /** The server's limit for this field, so typing stops there instead of failing on save. */
+  maxLength?: number;
 }
 
 export interface ConfirmModalProps {
@@ -82,6 +86,7 @@ export function ConfirmModal({
             value={input.value}
             onChange={(e) => input.onChange(e.target.value)}
             placeholder={input.placeholder}
+            maxLength={input.maxLength}
           />
         </div>
       )}
@@ -96,6 +101,7 @@ export function ConfirmModal({
             value={textarea.value}
             onChange={(e) => textarea.onChange(e.target.value)}
             placeholder={textarea.placeholder}
+            maxLength={textarea.maxLength}
           />
         </div>
       )}

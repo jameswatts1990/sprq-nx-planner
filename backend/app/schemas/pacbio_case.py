@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel
 
-from app.schemas.common import CellType
+from app.schemas.common import Actor, CellType
 
 
 class PacbioCaseDetailsIn(BaseModel):
@@ -32,11 +32,11 @@ class PacbioCaseCreate(PacbioCaseDetailsIn):
     # Logged from the QC page's QC Review queue: the MLWH well it's about
     # (services/qc_review.well_key). Labels the case QC Review and takes the well out of the queue.
     mlwh_well_key: str | None = None
-    actor: str | None = None
+    actor: Actor = None
 
 
 class PacbioCaseUpdate(PacbioCaseDetailsIn):
-    actor: str | None = None
+    actor: Actor = None
 
 
 class PacbioCaseOut(BaseModel):

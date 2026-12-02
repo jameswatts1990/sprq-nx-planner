@@ -9,6 +9,7 @@ from sqlalchemy.orm import selectinload
 
 from app.api.deps import ActorDep, SessionDep
 from app.models.schedule import CELL_USE_STATUSES, CellUse, Cycle, RunBatch
+from app.schemas.common import Actor
 from app.schemas.run import (
     MoveSampleRequest,
     PlaceSampleRequest,
@@ -41,7 +42,7 @@ class CellUseStatusUpdate(BaseModel):
     status: str
     at: datetime | None = None
     notes: str | None = None
-    actor: str | None = None
+    actor: Actor = None
 
 
 class BulkRemoveRequest(BaseModel):

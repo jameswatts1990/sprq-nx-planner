@@ -10,7 +10,7 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Note } from "@/components/ui/Note";
 import { invalidateScheduleRelated } from "@/lib/invalidateScheduleRelated";
 import { localWallTimeToUtcParts } from "@/utils/calendarDates";
-import { getOperatorName, setOperatorName } from "@/utils/operatorName";
+import { getOperatorName, OPERATOR_NAME_MAX, setOperatorName } from "@/utils/operatorName";
 
 import styles from "./ConfirmLoadedModal.module.css";
 
@@ -105,6 +105,7 @@ export function ConfirmLoadedModal({
           value={loadedBy}
           onChange={(e) => setLoadedBy(e.target.value)}
           placeholder="Who loaded the Revio"
+          maxLength={OPERATOR_NAME_MAX}
           autoFocus={!loadedBy}
         />
       </div>

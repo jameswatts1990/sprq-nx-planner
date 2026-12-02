@@ -1,6 +1,9 @@
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 
 from app.api import (
     admin,
@@ -25,6 +28,7 @@ from app.api import (
 from app.config import settings
 
 app = FastAPI(title="RunNx", version="0.1.0")
+log = logging.getLogger(__name__)
 
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 CROSS_SITE_HEADER = "X-RunNx"
@@ -47,6 +51,21 @@ async def block_cross_site_writes(request: Request, call_next):
             content={"detail": f"Request blocked: missing {CROSS_SITE_HEADER} header (cross-site protection)"},
         )
     return await call_next(request)
+
+
+@app.exception_handler(DataError)
+async def reject_bad_value(request: Request, exc: DataError) -> JSONResponse:
+    """A value the database won't store (Postgres: text longer than its column, a number out of
+    range, a bad date) is the client's input, not a server fault: answer 422, not 500. Neither
+    the response nor the log carries str(exc) - it holds the SQL and its parameters (user data)."""
+    diag = getattr(exc.orig, "diag", None)
+    log.warning(
+        "Rejected a value the database won't store on %s %s: %s",
+        request.method,
+        request.url.path,
+        getattr(diag, "message_primary", None) or type(exc.orig).__name__,
+    )
+    return JSONResponse(status_code=422, content={"detail": "A value is too long or not valid for its field."})
 
 
 if settings.cors_origin_list:

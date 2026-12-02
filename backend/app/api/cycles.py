@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from app.api.deps import ActorDep, SessionDep, pagination
 from app.models.instrument import Instrument
 from app.models.schedule import CYCLE_STATUSES, RunBatch
-from app.schemas.common import CellType, Page
+from app.schemas.common import Actor, CellType, Page
 from app.schemas.run import (
     RunHistoryRowOut,
     RunNameMatchOut,
@@ -34,7 +34,7 @@ router = APIRouter(prefix="/api/cycles", tags=["runs"])
 class RunStatusUpdate(BaseModel):
     status: str
     at: datetime | None = None
-    actor: str | None = None
+    actor: Actor = None
     # Only meaningful when locking (status="running") - see update_run_status.
     run_name: str | None = None
     # Optional amend of the run's load time (the hour it loads; its cells then prep before sequencing), applied
@@ -182,7 +182,7 @@ def patch_run(run_id: int, req: RunStatusUpdate, db: SessionDep, actor: ActorDep
 
 class RunRescheduleRequest(BaseModel):
     new_load_date: date
-    actor: str | None = None
+    actor: Actor = None
 
 
 @router.post("/{run_id}/reschedule", response_model=RunOut)

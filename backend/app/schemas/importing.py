@@ -3,6 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.schemas.common import Actor
 from app.schemas.sample import SampleOut
 
 # What an incoming pool already is in RunNx (see import_service.classify_existing):
@@ -17,7 +18,7 @@ ExistingAction = Literal["skip", "update", "add"]
 class ImportRequest(BaseModel):
     raw_text: str
     filename: str | None = None
-    actor: str | None = None
+    actor: Actor = None
     # Field-key -> column-index map confirmed in the review wizard. When present, it takes
     # precedence over auto-detection and rows are parsed against this exact mapping.
     column_map: dict[str, int] | None = None

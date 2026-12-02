@@ -6,6 +6,7 @@ import {
   reviewCasePrefill,
   reviewExpectedAcquisitions,
   reviewFailReason,
+  reviewPoolId,
   reviewWellMatches,
 } from "./qcReview";
 
@@ -68,6 +69,22 @@ describe("QC Review helpers", () => {
       expectedAcquisitions: 2,
     });
     expect(reviewCasePrefill(well({ is_multi_use: false })).cellType).toBe("sprq");
+  });
+
+  it("fits the Pool ID with whole barcodes and marks the ones left out", () => {
+    expect(reviewPoolId(["TRAC-2-100", "TRAC-2-101"])).toBe("TRAC-2-100, TRAC-2-101");
+    expect(reviewPoolId([])).toBe("");
+    // 10 x 10-character barcodes = 118 characters joined: fits as is.
+    const ten = Array.from({ length: 10 }, (_, i) => `TRAC-2-${100 + i}`);
+    expect(reviewPoolId(ten)).toBe(ten.join(", "));
+    // One more doesn't: keep whole barcodes and end with ", …", within 120.
+    const eleven = [...ten, "TRAC-2-110"];
+    const fitted = reviewPoolId(eleven);
+    expect(fitted.length).toBeLessThanOrEqual(120);
+    expect(fitted.endsWith(", …")).toBe(true);
+    for (const barcode of fitted.slice(0, -3).split(", ")) expect(eleven).toContain(barcode);
+    // A single barcode longer than the field is the only case that gets cut.
+    expect(reviewPoolId(["X".repeat(130)])).toBe(`${"X".repeat(119)}…`);
   });
 
   it("searches the run, well, SMRT cell, library tube and matched RunNx cell", () => {

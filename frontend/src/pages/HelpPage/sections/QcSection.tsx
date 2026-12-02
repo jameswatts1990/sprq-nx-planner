@@ -57,12 +57,13 @@ export function QcSection() {
           When RunNx has no cell to fail (the run isn&apos;t in RunNx, nothing was in that well, or RunNx recorded the
           run as completed or aborted), the button is <b>Log case…</b> instead. It opens <b>Add case without a cell</b>{" "}
           filled in from MLWH, and the case is labelled <Badge tone={QC_REVIEW_BADGE.tone}>{QC_REVIEW_BADGE.label}</Badge>{" "}
-          too. If RunNx has the cell but can&apos;t fail it yet (its run isn&apos;t confirmed loaded, say),{" "}
+          too. A pool with too many library tubes for the Pool ID field lists the ones that fit and ends with
+          &quot;, …&quot;. If RunNx has the cell but can&apos;t fail it yet (its run isn&apos;t confirmed loaded, say),{" "}
           <b>Confirm fail…</b> is greyed out and the row says why. Sort that out first, then confirm the fail.
         </li>
         <li>
           <b>Ignore…</b> is for a well that shouldn&apos;t become a credit case, such as one PacBio declined or a run
-          from before RunNx. Give a reason, and the well moves to a collapsed <b>Ignored</b> list under QC Review with
+          from before RunNx. Give a reason (up to 500 characters), and the well moves to a collapsed <b>Ignored</b> list under QC Review with
           that reason. <b>Restore</b> puts it back.
         </li>
         <li>
