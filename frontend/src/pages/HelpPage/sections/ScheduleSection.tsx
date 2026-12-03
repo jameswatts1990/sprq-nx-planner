@@ -708,7 +708,8 @@ export function ScheduleSection() {
         (Clicking a cell in the left-hand <b>instrument cell map</b> instead opens that cell&apos;s <b>detail page</b>,
         where the same QC actions live.) Fail / Fail-and-Stop become available once that run is locked in (<b>Confirm
         loaded</b> clicked); Retire works on any open cell (the Cells tab&apos;s help has the full definitions). Each
-        takes an optional reason note.
+        takes an optional reason note; on a Fail or Fail-and-Stop it&apos;s also added to the cell&apos;s credit-case
+        notes.
       </p>
       <p>
         Because loading is a continuous queue, stopping or retiring a cell shifts its later samples onto the

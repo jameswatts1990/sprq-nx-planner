@@ -402,6 +402,14 @@ def commit_qc(
     }
     if source is not None and rc.lost_use is not None and not case_already_open:
         cell.credit_source = source
+    # A fail's reason also goes on the cell's credit-case notes (appended on its own line when the
+    # case already has a note), so whoever chases PacBio sees why without opening the use history.
+    # Retire doesn't fail a run, so it never writes there.
+    prior_cell["prior_credit_notes"] = cell.credit_notes
+    fail_reason = (reason or "").strip()
+    if fail_reason and rc.lost_use is not None:
+        cell.credit_notes = f"{cell.credit_notes}\n{fail_reason}" if cell.credit_notes else fail_reason
+    prior_cell["credit_notes_after"] = cell.credit_notes
     if verdict == "fail_and_stop":
         cell.status = "stopped"
         cell.stopped_at = at
@@ -597,6 +605,11 @@ def undo_qc(db: Session, cell: Cell, actor: str | None) -> QcUndoOut:
     # Commits from before QC Review recorded no prior source - leave the label as it is.
     if "prior_credit_source" in details.get("cell", {}):
         cell.credit_source = details["cell"]["prior_credit_source"]
+    # Take the fail's reason back off the case notes - unless someone has edited the note since,
+    # in which case their edit stands (older commits recorded neither key, so they're left alone).
+    cell_snap = details.get("cell", {})
+    if "prior_credit_notes" in cell_snap and cell.credit_notes == cell_snap.get("credit_notes_after"):
+        cell.credit_notes = cell_snap["prior_credit_notes"]
 
     db.flush()
     recompute_status(cell, utcnow())
