@@ -43,6 +43,24 @@ export function reviewExpectedAcquisitions(well: QcReviewWell): number | null {
   return Math.max(1, ACQUISITIONS_PER_CELL.sprq_nx + 1 - well.cell_use_count);
 }
 
+/** The case form's Pool ID limit (pacbio_cases.pool_id is 120 characters). */
+const POOL_ID_MAX = 120;
+
+/** The library tubes as a Pool ID that fits the field: whole barcodes, then ", …" when the rest
+ * don't fit - never a barcode cut in half. */
+export function reviewPoolId(barcodes: string[], max = POOL_ID_MAX): string {
+  const all = barcodes.join(", ");
+  if (all.length <= max) return all;
+  const more = ", …";
+  let kept = "";
+  for (const barcode of barcodes) {
+    const next = kept ? `${kept}, ${barcode}` : barcode;
+    if (next.length + more.length > max) break;
+    kept = next;
+  }
+  return kept ? kept + more : `${all.slice(0, max - 1)}…`;
+}
+
 /** A case without a cell, pre-filled from a QC Review well RunNx has no cell to fail for. */
 export function reviewCasePrefill(well: QcReviewWell): PacbioCasePrefill {
   const where = reviewWellLabel(well);
@@ -53,7 +71,7 @@ export function reviewCasePrefill(well: QcReviewWell): PacbioCasePrefill {
     occurredOn: mlwhDay(well.well_complete) ?? mlwhDay(well.well_start) ?? mlwhDay(well.qc_date) ?? todayIsoUTC(),
     instrumentSerial: well.instrument_name,
     runName: well.run_name,
-    poolId: well.library_barcodes.join(", ").slice(0, 120),
+    poolId: reviewPoolId(well.library_barcodes),
     cellType: reviewCellType(well),
     expectedAcquisitions: reviewExpectedAcquisitions(well),
   };

@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel
 
-from app.schemas.common import CellType
+from app.schemas.common import Actor, CellType
 
 
 class CellUseHistoryOut(BaseModel):
@@ -203,12 +203,12 @@ class CellBootstrapRequest(BaseModel):
     burned_barcodes: list[str] = []
     first_use_started_at: datetime | None = None
     instrument_serial: str | None = None
-    actor: str | None = None
+    actor: Actor = None
 
 
 class CellStopRequest(BaseModel):
     reason: str | None = None
-    actor: str | None = None
+    actor: Actor = None
     # The specific use that triggered the stop (e.g. the slot the lab user was viewing) -
     # optional for a whole-cell Stop with no single use in view. See cell_service.stop_cell.
     cell_use_id: int | None = None
@@ -234,7 +234,7 @@ class CellUndoStopOut(BaseModel):
 class TrayDiscardRequest(BaseModel):
     tray_id: int
     reason: str | None = None
-    actor: str | None = None
+    actor: Actor = None
 
 
 class TrayDiscardOut(BaseModel):
@@ -246,7 +246,7 @@ class TraySkipReuseRequest(BaseModel):
     # True = flag the tray "skip reuse / planning disposal"; False = clear the flag and
     # re-admit the tray to reuse. Reversible, advisory - see CellTray.reuse_disabled_at.
     disabled: bool
-    actor: str | None = None
+    actor: Actor = None
 
 
 class TraySkipReuseOut(BaseModel):
@@ -259,7 +259,7 @@ class TrayRotateRequest(BaseModel):
     # tray move onto the fresh tray; earlier uses stay on the old (discarded) cells.
     from_date: date
     reason: str | None = None
-    actor: str | None = None
+    actor: Actor = None
 
 
 class TrayRotateOut(BaseModel):
@@ -271,7 +271,7 @@ class TrayRotateOut(BaseModel):
 
 class TrayRestoreRequest(BaseModel):
     tray_id: int
-    actor: str | None = None
+    actor: Actor = None
 
 
 class TrayRestoreOut(BaseModel):

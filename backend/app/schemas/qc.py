@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from app.schemas.cell import CellOut
+from app.schemas.common import Actor
 
 # Verdicts the QC modal offers. "fail" loses just the triggering acquisition's sample and
 # leaves the cell open; "fail_and_stop"/"retire" take the cell out of service and re-zip the
@@ -84,7 +85,7 @@ class QcCommitRequest(BaseModel):
     # sample_id -> disposition. Must cover exactly the samples whose disposition_required is
     # True (failed + displaced); a flagged/clash sample may also be included to escalate it.
     dispositions: dict[int, str] = {}
-    actor: str | None = None
+    actor: Actor = None
     # "qc_review" when confirmed from the QC page's QC Review queue: the cell's credit case (if
     # this opens one) is labelled QC Review. Omitted for a fail started in RunNx.
     source: Literal["qc_review"] | None = None

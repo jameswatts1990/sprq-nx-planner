@@ -2,6 +2,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel
 
+from app.schemas.common import Actor
+
 
 class SampleTopupOut(BaseModel):
     id: int
@@ -26,4 +28,4 @@ class SampleTopupOut(BaseModel):
 
 
 class TopupActorRequest(BaseModel):
-    actor: str | None = None
+    actor: Actor = None

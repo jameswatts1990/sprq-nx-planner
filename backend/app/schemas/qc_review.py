@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from app.schemas.common import CellType
+from app.schemas.common import Actor, CellType
 
 
 class QcReviewMatchOut(BaseModel):
@@ -92,9 +92,9 @@ class QcReviewOut(BaseModel):
 class QcReviewIgnoreRequest(BaseModel):
     key: str
     reason: str
-    actor: str | None = None
+    actor: Actor = None
 
 
 class QcReviewRestoreRequest(BaseModel):
     key: str
-    actor: str | None = None
+    actor: Actor = None

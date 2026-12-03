@@ -126,6 +126,9 @@ function WellDetails({ well }: { well: QcReviewWell }) {
   );
 }
 
+/** The backend's limit on an Ignore reason (qc_review._REASON_MAX). */
+const IGNORE_REASON_MAX = 500;
+
 function IgnoreModal({ well, onClose }: { well: QcReviewWell; onClose: () => void }) {
   const queryClient = useQueryClient();
   const [reason, setReason] = useState("");
@@ -144,6 +147,7 @@ function IgnoreModal({ well, onClose }: { well: QcReviewWell; onClose: () => voi
         value: reason,
         onChange: setReason,
         placeholder: "e.g. PacBio declined the credit, or the run predates RunNx",
+        maxLength: IGNORE_REASON_MAX,
       }}
       confirmLabel="Ignore well"
       pendingLabel="Ignoring…"

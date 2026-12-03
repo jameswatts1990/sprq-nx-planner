@@ -4,6 +4,7 @@ import { useState } from "react";
 import { errorMessage } from "@/api/client";
 import { cyclesApi } from "@/api/cycles";
 import { clampLoadHour, fmtHour, LoadTimeDial } from "@/components/scheduler/LoadTimeDial";
+import { canConfirmLoaded, loadedByError } from "@/components/scheduler/confirmLoaded";
 import { formatLoadTime, parseLoadTime } from "@/components/scheduler/loadTime";
 import { RunNameWarning } from "@/components/shared/DuplicateWarnings";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
@@ -48,7 +49,7 @@ export function ConfirmLoadedModal({
 
   const parsed = parseLoadTime(loadTime);
   const timeValid = parsed !== null;
-  const nameValid = loadedBy.trim().length > 0;
+  const nameTooLong = loadedByError(loadedBy);
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -80,7 +81,7 @@ export function ConfirmLoadedModal({
       confirmLabel="Confirm loaded"
       pendingLabel="Confirming…"
       pending={mutation.isPending}
-      confirmDisabled={!timeValid || !nameValid}
+      confirmDisabled={!canConfirmLoaded(loadedBy, timeValid)}
       error={mutation.isError ? errorMessage(mutation.error, "Couldn't mark the run as loaded.") : null}
       onCancel={onClose}
       onConfirm={() => mutation.mutate()}
@@ -101,12 +102,14 @@ export function ConfirmLoadedModal({
         <input
           id="confirm-loaded-by"
           type="text"
-          className={styles.input}
+          className={`${styles.input} ${nameTooLong ? styles.invalid : ""}`}
           value={loadedBy}
           onChange={(e) => setLoadedBy(e.target.value)}
           placeholder="Who loaded the Revio"
+          aria-invalid={nameTooLong != null}
           autoFocus={!loadedBy}
         />
+        {nameTooLong && <span className={styles.hint}>{nameTooLong}</span>}
       </div>
       <div className={styles.field}>
         <label className="fieldLabel" htmlFor="confirm-run-name">

@@ -8,3 +8,13 @@
 .field textarea {
   min-height: 70px;
 }
+/* Two classes so the red stays over the form-control hover/focus border. */
+.field .invalid {
+  border-color: var(--red);
+}
+.hint {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  color: var(--red);
+}

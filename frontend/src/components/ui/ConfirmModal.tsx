@@ -2,6 +2,8 @@ import { type ReactNode, useId } from "react";
 
 import { Button } from "./Button";
 import { Modal, ModalActions } from "./Modal";
+import { fieldTooLongMessage } from "@/utils/textLimit";
+
 import { Note } from "./Note";
 import styles from "./ConfirmModal.module.css";
 
@@ -10,6 +12,8 @@ export interface ConfirmModalTextareaProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  /** The server's limit for this field: over it, the field says so and Confirm is disabled. */
+  maxLength?: number;
 }
 
 export interface ConfirmModalInputProps {
@@ -17,6 +21,8 @@ export interface ConfirmModalInputProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  /** The server's limit for this field: over it, the field says so and Confirm is disabled. */
+  maxLength?: number;
 }
 
 export interface ConfirmModalProps {
@@ -67,6 +73,8 @@ export function ConfirmModal({
   onConfirm,
 }: ConfirmModalProps) {
   const fieldId = useId();
+  const inputTooLong = fieldTooLongMessage(input);
+  const textareaTooLong = fieldTooLongMessage(textarea);
   return (
     <Modal onClose={pending ? () => {} : onCancel} title={title}>
       {children}
@@ -82,7 +90,10 @@ export function ConfirmModal({
             value={input.value}
             onChange={(e) => input.onChange(e.target.value)}
             placeholder={input.placeholder}
+            className={inputTooLong ? styles.invalid : undefined}
+            aria-invalid={inputTooLong != null}
           />
+          {inputTooLong && <span className={styles.hint}>{inputTooLong}</span>}
         </div>
       )}
 
@@ -96,7 +107,10 @@ export function ConfirmModal({
             value={textarea.value}
             onChange={(e) => textarea.onChange(e.target.value)}
             placeholder={textarea.placeholder}
+            className={textareaTooLong ? styles.invalid : undefined}
+            aria-invalid={textareaTooLong != null}
           />
+          {textareaTooLong && <span className={styles.hint}>{textareaTooLong}</span>}
         </div>
       )}
 
@@ -110,7 +124,7 @@ export function ConfirmModal({
         <Button variant="ghost" onClick={onCancel} disabled={pending}>
           {cancelLabel}
         </Button>
-        <Button variant={confirmVariant} onClick={onConfirm} disabled={pending || confirmDisabled}>
+        <Button variant={confirmVariant} onClick={onConfirm} disabled={pending || confirmDisabled || inputTooLong != null || textareaTooLong != null}>
           {pending ? pendingLabel : confirmLabel}
         </Button>
       </ModalActions>

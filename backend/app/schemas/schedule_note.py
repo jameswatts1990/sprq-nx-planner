@@ -2,6 +2,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel
 
+from app.schemas.common import Actor
+
 
 class ScheduleNoteUpdate(BaseModel):
     """Edit is a full replace of the text and the instrument set - unticking an instrument
@@ -9,7 +11,7 @@ class ScheduleNoteUpdate(BaseModel):
 
     body: str
     instrument_ids: list[int]
-    actor: str | None = None
+    actor: Actor = None
 
 
 class ScheduleNoteCreate(ScheduleNoteUpdate):
@@ -23,7 +25,7 @@ class ScheduleNoteMove(BaseModel):
     note_date: date
     from_instrument_serial: str
     to_instrument_serial: str
-    actor: str | None = None
+    actor: Actor = None
 
 
 class ScheduleNoteOut(BaseModel):
