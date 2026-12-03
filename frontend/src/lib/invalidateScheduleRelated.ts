@@ -20,8 +20,9 @@ import type { QueryClient } from "@tanstack/react-query";
  *
  * ["qc-summary"] (the QC nav count) because a Cell QC verdict or its undo opens or closes a
  * cell's credit case, and ["qc-review"] because a Fail (or its undo) takes a well out of (or puts it
- * back in) the QC Review queue. That one reads MLWH, but React Query only refetches it while the QC
- * page is open.
+ * back in) the QC Review queue. That one reads MLWH: React Query refetches it straight away while
+ * something shows it - the QC page, or the Today page's QC Review card (which also polls it every
+ * TODAY_REFRESH_MS) - so an edit made with either open costs one MLWH query.
  */
 export function invalidateScheduleRelated(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: ["cycles"] });
