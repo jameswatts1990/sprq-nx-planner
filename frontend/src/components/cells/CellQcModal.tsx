@@ -272,7 +272,7 @@ export function CellQcModal({ cellId, cellUseId, onClose, onApplied, qcReview }:
               </p>
               <textarea
                 className={styles.reason}
-                placeholder="Reason / note (optional)"
+                placeholder="Reason / note (optional) — a fail also adds it to the cell's case notes"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               />

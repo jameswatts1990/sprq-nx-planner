@@ -166,7 +166,7 @@ export function CellsSection() {
         </li>
         <li>
           <b>Cell QC…</b> opens the quality-control dialog for the cell, with three actions (each takes an optional
-          reason note):
+          reason note, which a fail also adds to the cell&apos;s credit-case notes):
           <ul>
             <li>
               <b>Fail cell</b> — the current run produced no usable data, but the cell is physically fine and keeps
@@ -281,8 +281,10 @@ export function CellsSection() {
       <p>
         <b>Case notes</b> — a free-text note sits under the tracker&apos;s action panel and can be added or edited at{" "}
         <b>any stage</b>, from Failure through Credit received. Type your note and press <b>Save note</b> (it reads{" "}
-        <b>Update note</b> once one exists); it&apos;s kept with the case as it moves through the workflow. (On the QC
-        worklist, expand a row with the <b>▸</b> to edit its note.)
+        <b>Update note</b> once one exists); it&apos;s kept with the case as it moves through the workflow. The reason
+        typed in the <b>Cell QC</b> dialog when you <b>Fail</b> or <b>Fail and stop</b> the cell is added to the note
+        for you (on a new line if the case already has one), and <b>Undo QC</b> takes it back off unless the note has
+        been edited since. (On the QC worklist, expand a row with the <b>▸</b> to edit its note.)
       </p>
       <p>
         <b>Owner and corrections</b> — above the notes, a <b>Recorded</b> line shows the case&apos;s <b>Owner</b>{" "}

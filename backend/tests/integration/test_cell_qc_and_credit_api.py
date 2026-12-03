@@ -279,6 +279,8 @@ def test_retire_rezips_future_uses_without_failing_the_current_use(client):
     commit = qc_commit(client, cellA, "retire", None, {_sid(client, "P2D"): "repeatable"})
     assert commit.status_code == 200, commit.text
     assert commit.json()["cell"]["status"] == "retired"
+    # Retire fails no run, so its reason stays off the (non-existent) credit case's notes.
+    assert commit.json()["cell"]["credit_notes"] is None
 
     # Monday's Use 1 (P1A) is untouched - still running, not failed.
     mon_stage = next(s for s in _stages(client.get(f"/api/cycles/{mon_run_id}").json()) if s["cell_id"] == cellA)
@@ -509,6 +511,43 @@ def test_credit_notes_editable_at_any_stage_and_preserved(client):
 
     # Still editable after confirmation; empty clears it.
     assert client.post(f"/api/cells/{cell_id}/credit-notes", json={"notes": "  "}).json()["credit_notes"] is None
+
+
+def test_fail_reason_lands_on_the_case_notes_and_undo_takes_it_back(client):
+    """The reason typed in the Cell QC dialog on a fail becomes the credit case's note. Undo QC
+    removes it again - unless the note was edited since - and a later fail's reason is appended
+    on its own line rather than overwriting what's there."""
+    client.post("/api/imports", json={"raw_text": "sample,barcodes\nCR1,bccr1"})
+    past = _past_weekday()
+    r1 = _place(client, _sid(client, "CR1"), past, 0, {"mode": "new"})
+    stage = _stages(r1.json())[0]
+    cell_id = stage["cell_id"]
+    assert client.patch(f"/api/cycles/{r1.json()['run_id']}", json={"status": "running"}).status_code == 200
+    cr1 = _sid(client, "CR1")
+
+    commit = qc_commit(client, cell_id, "fail", stage["cell_use_id"], {cr1: "recoverable"}, reason="  No ZMWs loaded ")
+    assert commit.status_code == 200, commit.text
+    assert commit.json()["cell"]["credit_notes"] == "No ZMWs loaded"
+
+    # Untouched since the fail -> undo takes the reason back off.
+    assert client.post(f"/api/cells/{cell_id}/qc/undo").status_code == 200
+    assert client.get(f"/api/cells/{cell_id}").json()["credit_notes"] is None
+
+    # Fail again, then edit the note: undo leaves the edit alone.
+    qc_commit(client, cell_id, "fail", stage["cell_use_id"], {cr1: "recoverable"}, reason="No ZMWs loaded")
+    assert client.post(f"/api/cells/{cell_id}/credit-notes", json={"notes": "Chased PacBio"}).status_code == 200
+    assert client.post(f"/api/cells/{cell_id}/qc/undo").status_code == 200
+    assert client.get(f"/api/cells/{cell_id}").json()["credit_notes"] == "Chased PacBio"
+
+    # A fail on a case that already has a note appends its reason on a new line.
+    commit = qc_commit(client, cell_id, "fail_and_stop", stage["cell_use_id"], {cr1: "lost"}, reason="Low P1")
+    assert commit.status_code == 200, commit.text
+    assert commit.json()["cell"]["credit_notes"] == "Chased PacBio\nLow P1"
+
+    # No reason given -> the note is left as it is.
+    assert client.post(f"/api/cells/{cell_id}/qc/undo").status_code == 200
+    commit = qc_commit(client, cell_id, "fail", stage["cell_use_id"], {cr1: "recoverable"}, reason=None)
+    assert commit.json()["cell"]["credit_notes"] == "Chased PacBio"
 
 
 # --------------------------------------------------------------------------------------
