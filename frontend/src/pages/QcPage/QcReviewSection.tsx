@@ -17,7 +17,14 @@ import { QC_REVIEW_BADGE } from "@/utils/creditCase";
 import { useSampleBackNav } from "@/utils/sampleBackNav";
 
 import { PacbioCaseModal } from "./PacbioCaseModal";
-import { mlwhDateLabel, reviewCasePrefill, reviewFailReason, reviewWellLabel, reviewWellMatches } from "./qcReview";
+import {
+  mlwhDateLabel,
+  reviewCasePrefill,
+  reviewFailReason,
+  reviewNothingText,
+  reviewWellLabel,
+  reviewWellMatches,
+} from "./qcReview";
 import styles from "./QcPage.module.css";
 
 const invalidateReview = (queryClient: ReturnType<typeof useQueryClient>) =>
@@ -355,7 +362,7 @@ export function QcReviewSection({
             )}
           </p>
           {data.pending.length === 0 ? (
-            <div className="status">Nothing to review - every one of those failures is already in RunNx.</div>
+            <div className="status">{reviewNothingText(data, since ?? data.since)}</div>
           ) : searching && pending.length === 0 ? (
             <div className="status">No QC Review wells match “{query.trim()}”.</div>
           ) : (

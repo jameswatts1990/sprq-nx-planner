@@ -6,6 +6,7 @@ import {
   reviewCasePrefill,
   reviewExpectedAcquisitions,
   reviewFailReason,
+  reviewNothingText,
   reviewPoolId,
   reviewWellMatches,
 } from "./qcReview";
@@ -54,6 +55,25 @@ describe("QC Review helpers", () => {
     expect(reviewExpectedAcquisitions(well({ cell_use_count: 3 }))).toBe(1);
     expect(reviewExpectedAcquisitions(well({ cell_use_count: null }))).toBeNull();
     expect(reviewExpectedAcquisitions(well({ is_multi_use: false, cell_use_count: null }))).toBe(1);
+  });
+
+  it("says why the queue is empty: no failures, all in RunNx, all ignored, or both", () => {
+    const empty = { already_failed: 0, already_logged: 0, ignored: [] };
+    expect(reviewNothingText(empty, "3 Sep")).toBe(
+      "Nothing to review: the QC team hasn't failed a SMRT cell in LangQC since 3 Sep.",
+    );
+    expect(reviewNothingText({ ...empty, already_failed: 2 }, "3 Sep")).toBe(
+      "Nothing to review: every SMRT cell the QC team failed since 3 Sep is already in RunNx.",
+    );
+    expect(reviewNothingText({ ...empty, already_logged: 1 }, "3 Sep")).toBe(
+      "Nothing to review: every SMRT cell the QC team failed since 3 Sep is already in RunNx.",
+    );
+    expect(reviewNothingText({ ...empty, ignored: [well()] }, "3 Sep")).toBe(
+      "Nothing to review: every SMRT cell the QC team failed since 3 Sep is ignored.",
+    );
+    expect(reviewNothingText({ already_failed: 1, already_logged: 0, ignored: [well()] }, "3 Sep")).toBe(
+      "Nothing to review: every SMRT cell the QC team failed since 3 Sep is already in RunNx or ignored.",
+    );
   });
 
   it("pre-fills a case without a cell from the well, dated when the well finished", () => {

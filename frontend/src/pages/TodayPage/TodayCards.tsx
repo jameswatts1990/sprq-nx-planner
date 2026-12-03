@@ -14,6 +14,7 @@ import { StatTile, StatTiles } from "@/components/shared/StatTile";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Note } from "@/components/ui/Note";
+import { reviewNothingText } from "@/pages/QcPage/qcReview";
 import type { InstrumentOut, InstrumentStatsOut } from "@/types/instrument";
 import { formatDateTime, formatShortDateTimeLocal, formatShortDateUTC, formatTimeLocal, parseDateOnly } from "@/utils/calendarDates";
 import { CYCLE_STATUS_TONE, RUN_STATUS_LABEL } from "@/utils/cycleStatus";
@@ -362,8 +363,7 @@ export function QcReviewTodayCard() {
           </StatTiles>
           {waiting === 0 && (
             <div className="status sm">
-              Nothing to review: every SMRT cell the QC team failed since{" "}
-              {formatShortDateUTC(parseDateOnly(review.since))} is already in RunNx.
+              {reviewNothingText(review, formatShortDateUTC(parseDateOnly(review.since)))}
             </div>
           )}
         </>

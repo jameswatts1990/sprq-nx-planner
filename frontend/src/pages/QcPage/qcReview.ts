@@ -1,5 +1,5 @@
 import type { CellType } from "@/types/common";
-import type { QcReviewWell } from "@/types/qcReview";
+import type { QcReview, QcReviewWell } from "@/types/qcReview";
 import { formatDateUTC, parseDateOnly, todayIsoUTC } from "@/utils/calendarDates";
 import { ACQUISITIONS_PER_CELL } from "@/utils/creditCase";
 
@@ -8,6 +8,20 @@ import type { PacbioCasePrefill } from "./PacbioCaseModal";
 /** "TRACTION-RUN-2589 · Plate 1 · A1" - how a QC Review well is named everywhere on the page. */
 export function reviewWellLabel(well: QcReviewWell): string {
   return `${well.run_name} · Plate ${well.plate_number} · ${well.well_label}`;
+}
+
+/** What an empty QC Review queue means, for the QC page and the Today card: no failures at all, or
+ * every failure already in RunNx (failed or logged as a case), ignored, or both. `since` is the
+ * window's start, already formatted for the caller. */
+export function reviewNothingText(
+  review: Pick<QcReview, "already_failed" | "already_logged" | "ignored">,
+  since: string,
+): string {
+  const inRunnx = review.already_failed + review.already_logged > 0;
+  const ignored = review.ignored.length > 0;
+  if (!inRunnx && !ignored) return `Nothing to review: the QC team hasn't failed a SMRT cell in LangQC since ${since}.`;
+  const where = inRunnx && ignored ? "already in RunNx or ignored" : inRunnx ? "already in RunNx" : "ignored";
+  return `Nothing to review: every SMRT cell the QC team failed since ${since} is ${where}.`;
 }
 
 /** The YYYY-MM-DD day of an MLWH timestamp (passed through as recorded, so no timezone shift). */
