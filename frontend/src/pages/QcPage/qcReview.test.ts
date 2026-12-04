@@ -77,13 +77,13 @@ describe("QC Review helpers", () => {
     );
   });
 
-  it("explains an Ignore or Restore someone else already did, and nothing else", () => {
+  it("explains an Ignore or Restore that was already done, and nothing else", () => {
     const w = well({});
     expect(reviewConflictText("ignore", 409, w)).toBe(
-      "TRACTION-RUN-2589 · Plate 1 · A1 was already ignored by someone else. It's on the Ignored list.",
+      "TRACTION-RUN-2589 · Plate 1 · A1 was already ignored. It's on the Ignored list.",
     );
     expect(reviewConflictText("restore", 404, w)).toBe(
-      "TRACTION-RUN-2589 · Plate 1 · A1 was already restored by someone else. It's back in QC Review.",
+      "TRACTION-RUN-2589 · Plate 1 · A1 was already restored. It's back in QC Review.",
     );
     // Any other failure stays an error in place.
     expect(reviewConflictText("ignore", 404, w)).toBeNull();

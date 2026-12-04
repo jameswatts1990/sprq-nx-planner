@@ -24,13 +24,14 @@ export function reviewNothingText(
   return `Nothing to review: every SMRT cell the QC team failed since ${since} is ${where}.`;
 }
 
-/** What to tell the user when Ignore or Restore fails because someone else already did it (Ignore:
- * 409, already ignored; Restore: 404, no longer on the Ignored list), or null for any other failure,
- * which stays an error in place. Either way the caller refreshes the list. */
+/** What to tell the user when Ignore or Restore fails because it was already done - by someone else,
+ * in another tab or by an earlier click (Ignore: 409, already ignored; Restore: 404, no longer on the
+ * Ignored list), or null for any other failure, which stays an error in place. Either way the caller
+ * refreshes the list. */
 export function reviewConflictText(action: "ignore" | "restore", status: number | undefined, well: QcReviewWell): string | null {
   const label = reviewWellLabel(well);
-  if (action === "ignore" && status === 409) return `${label} was already ignored by someone else. It's on the Ignored list.`;
-  if (action === "restore" && status === 404) return `${label} was already restored by someone else. It's back in QC Review.`;
+  if (action === "ignore" && status === 409) return `${label} was already ignored. It's on the Ignored list.`;
+  if (action === "restore" && status === 404) return `${label} was already restored. It's back in QC Review.`;
   return null;
 }
 
