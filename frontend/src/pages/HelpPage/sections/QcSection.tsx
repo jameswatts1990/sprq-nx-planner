@@ -64,7 +64,8 @@ export function QcSection() {
         <li>
           <b>Ignore…</b> is for a well that shouldn&apos;t become a credit case, such as one PacBio declined or a run
           from before RunNx. Give a reason (up to 500 characters), and the well moves to a collapsed <b>Ignored</b> list under QC Review with
-          that reason. <b>Restore</b> puts it back.
+          that reason. <b>Restore</b> puts it back. If the well was already ignored or restored (by someone else, or in another tab), the list
+          refreshes and a note above it says so.
         </li>
         <li>
           A well leaves the list as soon as RunNx has a fail on it, whichever way it was recorded. It comes back if that

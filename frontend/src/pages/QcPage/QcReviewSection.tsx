@@ -2,7 +2,7 @@ import { useMutation, useQueryClient, type UseQueryResult } from "@tanstack/reac
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import { errorMessage } from "@/api/client";
+import { ApiError, errorMessage } from "@/api/client";
 import { qcApi } from "@/api/qc";
 import { CellQcModal } from "@/components/cells/CellQcModal";
 import { SectionHeading } from "@/components/shared/SectionHeading";
@@ -20,6 +20,7 @@ import { PacbioCaseModal } from "./PacbioCaseModal";
 import {
   mlwhDateLabel,
   reviewCasePrefill,
+  reviewConflictText,
   reviewFailReason,
   reviewNothingText,
   reviewWellLabel,
@@ -29,6 +30,8 @@ import styles from "./QcPage.module.css";
 
 const invalidateReview = (queryClient: ReturnType<typeof useQueryClient>) =>
   void queryClient.invalidateQueries({ queryKey: ["qc-review"] });
+
+const errorStatus = (err: unknown) => (err instanceof ApiError ? err.status : undefined);
 
 /** The RunNx side of a well: the cell use it was loaded as (with how sure the match is), the run
  * with nothing in that well, or nothing at all. */
@@ -136,14 +139,28 @@ function WellDetails({ well }: { well: QcReviewWell }) {
 /** The backend's limit on an Ignore reason (qc_review._REASON_MAX). */
 const IGNORE_REASON_MAX = 500;
 
-function IgnoreModal({ well, onClose }: { well: QcReviewWell; onClose: () => void }) {
+function IgnoreModal({
+  well,
+  onClose,
+  onResolved,
+}: {
+  well: QcReviewWell;
+  onClose: () => void;
+  onResolved: (text: string) => void;
+}) {
   const queryClient = useQueryClient();
   const [reason, setReason] = useState("");
   const ignore = useMutation({
     mutationFn: () => qcApi.ignoreReviewWell(well.key, reason.trim()),
-    onSuccess: () => {
-      invalidateReview(queryClient);
-      onClose();
+    // Refresh after a failure too: someone else may have changed the well meanwhile.
+    onSettled: () => invalidateReview(queryClient),
+    onSuccess: onClose,
+    onError: (err) => {
+      const conflict = reviewConflictText("ignore", errorStatus(err), well);
+      if (conflict) {
+        onClose();
+        onResolved(conflict);
+      }
     },
   });
   return (
@@ -180,7 +197,11 @@ function ReviewRow({ well, onResolved }: { well: QcReviewWell; onResolved: (text
   const [modal, setModal] = useState<RowModal>(null);
   const restore = useMutation({
     mutationFn: () => qcApi.restoreReviewWell(well.key),
-    onSuccess: () => invalidateReview(queryClient),
+    onSettled: () => invalidateReview(queryClient),
+    onError: (err) => {
+      const conflict = reviewConflictText("restore", errorStatus(err), well);
+      if (conflict) onResolved(conflict);
+    },
   });
   const m = well.match;
   // No RunNx use to fail -> log a case without a cell. A use that just can't be failed *yet* keeps
@@ -289,7 +310,7 @@ function ReviewRow({ well, onResolved }: { well: QcReviewWell; onResolved: (text
           }}
         />
       )}
-      {modal === "ignore" && <IgnoreModal well={well} onClose={() => setModal(null)} />}
+      {modal === "ignore" && <IgnoreModal well={well} onClose={() => setModal(null)} onResolved={onResolved} />}
     </div>
   );
 }
