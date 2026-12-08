@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { execSync } from "node:child_process";
 
 import react from "@vitejs/plugin-react";
@@ -43,6 +44,13 @@ export default defineConfig({
     alias: {
       "@": "/src",
     },
+  },
+  test: {
+    // A browser-like DOM for every test, so component and hook tests need no per-file setup.
+    environment: "jsdom",
+    setupFiles: ["./src/test/setup.ts"],
+    // Undo vi.stubGlobal (e.g. a stubbed fetch) after each test.
+    unstubGlobals: true,
   },
   build: {
     rollupOptions: {

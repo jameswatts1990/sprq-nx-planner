@@ -46,6 +46,17 @@ Schema changes go through Alembic (`backend/alembic/versions/`). Production runs
 - **A migration that moves or transforms existing rows needs a data test** in `test_data_migrations.py`, written with the migration: upgrade to the revision before, insert rows with raw SQL, upgrade, assert, downgrade, assert, and add its id to `COVERED`. The docstring there has the pattern.
 - `test_every_data_migration_has_a_data_test` catches most of these by scanning each migration for `op.execute`, `bulk_insert` or `get_bind()`. This is a heuristic, and a known cost: a migration that runs only DDL through `op.execute` is flagged too. Add such a migration to `DATA_TEST_EXEMPT` with the reason. Don't exempt a migration that really changes rows.
 
+## Frontend tests
+
+Vitest (it reads `vite.config.ts`, so the `@/` alias, `define` values and CSS modules work in tests as in the app) with jsdom for every test, and React Testing Library for components and hooks. Tests sit next to their source as `*.test.ts` (plain logic) or `*.test.tsx` (anything rendered). `npm test` runs them all; CI runs it on every push.
+
+- **Rendering:** use `renderWithProviders` / `renderHookWithProviders` from `src/test/render.tsx`. They wrap the code in the app's providers from `main.tsx` (a fresh React Query client with retries off, a `MemoryRouter`, the toast region). Pass `route` (and `path` for `useParams`) to start on a URL. `renderWithProviders` returns a `user` from `@testing-library/user-event`: click and type through it rather than firing DOM events.
+- **Find things as a user would:** `screen.getByRole("button", { name: "Save" })`, `getByLabelText`, `findByText` (waits). Use `data-testid` only when nothing visible identifies the element.
+- **Backend:** mock the API module the component uses with `vi.mock("@/api/<module>")` and set what each call returns, including errors (`new ApiError(409, body, "detail")` from `@/api/client`). Tests of `src/api/*` themselves stub `fetch` (`vi.stubGlobal`) to check the URL, body and the `X-RunNx` headers. MSW isn't used: every request goes through the one `fetch` in `api/client.ts`.
+- **Time:** `vi.useFakeTimers()`, and pass `fakeTimers: true` to `renderWithProviders` so `user` advances them. To pin only "today", fake just the date: `vi.useFakeTimers({ toFake: ["Date"] })`.
+- `src/test/setup.ts` unmounts everything and clears the toast after each test; `unstubGlobals` undoes `vi.stubGlobal`.
+- Drag and drop (`@dnd-kit`) isn't simulated in jsdom: test the drop logic as plain functions (`blockedDrop.ts`, `noteMove.ts`).
+
 ## Local dev
 
 Native dev on local disk (`c:\Users\jw24\dev\sprq-nx-planner`): `npm run dev` (frontend, port 5173) + `uvicorn --reload` (backend, port 8000) against SQLite `backend/dev.db`. No Docker here. Use the `py` launcher or `backend/.venv/Scripts/python.exe` — **never bare `python`** (it resolves to a broken Windows Store stub). Process-hygiene, PATH, and Alembic-on-`dev.db` gotchas: read `docs/dev-notes.md` when a dev-env issue bites.
