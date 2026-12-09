@@ -4,12 +4,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/api/client";
 import { importsApi } from "@/api/imports";
 import { renderWithProviders } from "@/test/render";
-import type { ExistingState, ImportField, ImportPreviewResult, ImportResult } from "@/types/importing";
+import type { ExistingState, ImportField, ImportPreviewResult, ImportResult, SchedulerPool } from "@/types/importing";
 
 import { ImportPage } from "./ImportPage";
 
 vi.mock("@/api/imports", () => ({
-  importsApi: { fields: vi.fn(), latest: vi.fn(), preview: vi.fn(), poolCheck: vi.fn(), create: vi.fn(), undo: vi.fn() },
+  importsApi: {
+    fields: vi.fn(),
+    latest: vi.fn(),
+    preview: vi.fn(),
+    poolCheck: vi.fn(),
+    create: vi.fn(),
+    undo: vi.fn(),
+    schedulerConvert: vi.fn(),
+  },
   importTemplateUrl: () => "/api/imports/template",
 }));
 const api = vi.mocked(importsApi);
@@ -193,6 +201,41 @@ describe("ImportPage: pools already in RunNx", () => {
     await toMapping();
     expect(await screen.findByText(/Couldn't check which pools are already in RunNx\..*Importing still skips any pool already waiting/)).toBeTruthy();
     expect(importButton().disabled).toBe(false);
+  });
+});
+
+describe("ImportPage: scheduler sheet", () => {
+  function pool(pool_id: string, status: SchedulerPool["status"], row: string[], portion_percent = 100): SchedulerPool {
+    return { pool_id, status, portion_percent, note: null, members: [{ label: pool_id, portion_percent }], row, duplicate_barcodes: [] };
+  }
+
+  it("imports whole-cell pools and only the part-cell pools ticked to include", async () => {
+    api.schedulerConvert.mockResolvedValue({
+      columns: ["Pool ID", "Plate ID", "Barcodes"],
+      pools: [pool("P1", "ok", ROWS[0]), pool("P2", "review", ROWS[1], 50), pool("P3", "review", ROWS[2], 66)],
+      source_row_count: 3,
+      pool_count: 3,
+      review_count: 2,
+      warnings: [],
+    });
+    api.preview.mockResolvedValue(previewOf(ROWS));
+    api.create.mockResolvedValue(result({ imported_count: 2 }));
+    const { user } = renderWithProviders(<ImportPage />);
+    await screen.findByPlaceholderText(/Paste CSV here/);
+
+    await user.click(screen.getByRole("button", { name: "More upload options" }));
+    await user.click(screen.getByRole("menuitem", { name: /Upload from scheduler/ }));
+    const sheetInput = document.querySelector<HTMLInputElement>('input[type="file"][accept=".csv,.tsv,.txt,.xlsx"]')!;
+    await user.upload(sheetInput, new File(["Pool ID,Portion\nP1,100"], "scheduler.csv", { type: "text/csv" }));
+
+    await screen.findByRole("heading", { name: "Review columns" });
+    expect(screen.getByText(/pools don't add up to a/)).toBeTruthy();
+    await user.click(screen.getByRole("checkbox", { name: /Include P3/ }));
+    await user.click(importButton());
+
+    await waitFor(() => expect(api.create).toHaveBeenCalled());
+    const sent = api.create.mock.calls[0][0].raw_text.split("\r\n");
+    expect(sent).toEqual(["Pool ID,Plate ID,Barcodes", "P1,,bc1", "P3,,bc3"]);
   });
 });
 

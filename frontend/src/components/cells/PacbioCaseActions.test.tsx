@@ -114,6 +114,19 @@ describe("PacbioCaseActions: one control per stage", () => {
     await waitFor(() => expect(api.confirmCredit).toHaveBeenCalledWith(7, { acquisitions: 2 }));
   });
 
+  it("won't record a credit of no acquisitions", async () => {
+    const { user } = renderWithProviders(<PacbioCaseActions pacbioCase={pacbioCase(INTERNAL)} />);
+    const credited = screen.getByPlaceholderText(/Acquisitions credited/);
+    const record = () => screen.getByRole("button", { name: "Record credit" }) as HTMLButtonElement;
+    await user.clear(credited);
+    expect(record().disabled).toBe(true);
+    await user.type(credited, "0");
+    expect(record().disabled).toBe(true);
+    await user.clear(credited);
+    await user.type(credited, "1");
+    expect(record().disabled).toBe(false);
+  });
+
   it("confirmed: marks the credit received", async () => {
     const { user } = renderWithProviders(<PacbioCaseActions pacbioCase={pacbioCase(CONFIRMED)} />);
     await user.click(screen.getByRole("button", { name: "Mark as received in lab" }));

@@ -60,6 +60,21 @@ describe("InstrumentDowntimeModal: list", () => {
     expect(pastNotes[1]).toContain("older");
   });
 
+  it("keeps a period whose last day is today as current; one that ended yesterday is past", () => {
+    const instrument = makeInstrument({
+      downtimes: [
+        makeDowntime({ start_date: "2026-12-07", end_date: "2026-12-09", note: "ended yesterday" }),
+        makeDowntime({ start_date: "2026-12-08", end_date: TODAY, note: "ends today" }),
+      ],
+    });
+    setup(instrument);
+
+    const ahead = screen.getByRole("list", { name: "Current and upcoming downtime" });
+    expect(within(ahead).getAllByRole("listitem").map((li) => li.textContent)).toEqual([expect.stringContaining("ends today")]);
+    expect(screen.getByText("Past (1)")).toBeTruthy();
+    expect(document.querySelector("details li")?.textContent).toContain("ended yesterday");
+  });
+
   it("offers End today only for a period under way, not one that starts later", () => {
     const instrument = makeInstrument({
       downtimes: [makeDowntime({ start_date: "2026-12-09", note: "now" }), makeDowntime({ start_date: "2026-12-20", note: "later" })],

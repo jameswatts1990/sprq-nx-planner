@@ -124,6 +124,24 @@ describe("SampleModal: add to backlog", () => {
     await user.click(screen.getByRole("button", { name: "Use 16.9 µL" }));
     expect(box(/^Loading buffer vol/).value).toBe("16.9");
   });
+
+  it("keeps a hand-set loading buffer when the complex changes, and tracks again after a reset", async () => {
+    const { user } = setup();
+    await formReady();
+    await user.type(box(/^Cleaned complex vol/), "8");
+    await user.clear(box(/^Loading buffer vol/));
+    await user.type(box(/^Loading buffer vol/), "20");
+
+    await user.clear(box(/^Cleaned complex vol/));
+    await user.type(box(/^Cleaned complex vol/), "10");
+    expect(box(/^Loading buffer vol/).value).toBe("20");
+
+    await user.click(screen.getByRole("button", { name: "Use 15 µL" }));
+    expect(box(/^Loading buffer vol/).value).toBe("15");
+    await user.clear(box(/^Cleaned complex vol/));
+    await user.type(box(/^Cleaned complex vol/), "5");
+    expect(box(/^Loading buffer vol/).value).toBe("20");
+  });
 });
 
 describe("SampleModal: edit", () => {

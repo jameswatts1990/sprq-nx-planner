@@ -106,6 +106,23 @@ describe("SampleDetailPage", () => {
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   });
 
+  it("edits a scheduled or running sample in placed mode, with its identity locked", async () => {
+    // The editor loads its own form settings; leave those requests pending, they don't matter here.
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+    for (const status of ["scheduled", "in_progress"]) {
+      getSample.mockResolvedValue(sample({ status }));
+      const { user, unmount } = open();
+      await user.click(await screen.findByRole("button", { name: "Edit" }));
+      expect(screen.getByText(/This sample is already scheduled\. Its barcodes and identity are locked/)).toBeTruthy();
+      unmount();
+    }
+
+    getSample.mockResolvedValue(sample({ status: "backlog" }));
+    const { user } = open();
+    await user.click(await screen.findByRole("button", { name: "Edit" }));
+    expect(screen.getByText(/Update this backlog sample\./)).toBeTruthy();
+  });
+
   it("lists resupply requests, sent or still pending", async () => {
     getSample.mockResolvedValue(sample());
     listTopups.mockResolvedValue([

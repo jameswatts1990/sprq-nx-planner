@@ -81,6 +81,27 @@ describe("CellQcModal: choose a verdict", () => {
     expect(onApplied).toHaveBeenCalled();
   });
 
+  it("on a whole cell, fails its latest still-failable use; opened from a use, that one", async () => {
+    const uses = [
+      { id: 11, well: "A01", status: "completed", run_started: true },
+      { id: 12, well: "B01", status: "started", run_started: true },
+      { id: 13, well: "C01", status: "started", run_started: true },
+    ];
+    api.get.mockResolvedValue(cell("open", uses));
+    api.qcPreview.mockResolvedValue(previewOf([]));
+    const whole = setup();
+    expect(await screen.findByText(/Fail \/ Fail-and-Stop act on Use 3 \(well C01\)\./)).toBeTruthy();
+    await whole.user.click(verdict(/^Fail cell/));
+    await waitFor(() => expect(api.qcPreview).toHaveBeenCalledWith(1, { verdict: "fail", cell_use_id: 13 }));
+    whole.unmount();
+
+    api.qcPreview.mockClear();
+    const fromUse = setup({ cellUseId: 12 });
+    expect(await screen.findByText(/Fail \/ Fail-and-Stop act on Use 2 \(well B01\)\./)).toBeTruthy();
+    await fromUse.user.click(verdict(/^Fail cell/));
+    await waitFor(() => expect(api.qcPreview).toHaveBeenCalledWith(1, { verdict: "fail", cell_use_id: 12 }));
+  });
+
   it("offers only Retire before any run has started", async () => {
     api.get.mockResolvedValue(cell("open", [{ id: 11, well: "A01", status: "planned", run_started: false }]));
     setup();

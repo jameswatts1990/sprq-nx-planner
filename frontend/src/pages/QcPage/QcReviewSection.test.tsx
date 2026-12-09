@@ -2,16 +2,21 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { cellsApi } from "@/api/cells";
 import { ApiError } from "@/api/client";
 import { qcApi } from "@/api/qc";
 import { makeReview, makeReviewMatch, makeReviewWell } from "@/test/factories";
 import { renderWithProviders } from "@/test/render";
+import type { CellDetailOut } from "@/types/cell";
+import type { QcCommitOut, QcPreviewOut } from "@/types/qc";
 import type { QcReview } from "@/types/qcReview";
 
 import { QcReviewSection } from "./QcReviewSection";
 
 vi.mock("@/api/qc", () => ({ qcApi: { ignoreReviewWell: vi.fn(), restoreReviewWell: vi.fn() } }));
 const api = vi.mocked(qcApi);
+vi.mock("@/api/cells", () => ({ cellsApi: { get: vi.fn(), qcPreview: vi.fn(), qcCommit: vi.fn(), qcUndo: vi.fn() } }));
+const cells = vi.mocked(cellsApi);
 
 /** QcReviewSection takes its query result as a prop (the QC page owns the query), so a plain
  * object stands in for it. */
@@ -55,6 +60,35 @@ describe("QcReviewSection: what each well offers", () => {
   it("Confirm fail for a matched use that can be failed", () => {
     renderSection(makeReview({ pending: [makeReviewWell()] }));
     expect((screen.getByRole("button", { name: "Confirm fail…" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("Confirm fail opens Cell QC on the matched use, not the cell's latest one", async () => {
+    // The cell has a later use too: without the matched use, Cell QC would fail that one instead.
+    cells.get.mockResolvedValue({
+      id: 77,
+      code: "CELL-9001",
+      status: "open",
+      use_history: [
+        { id: 501, well: "A01", status: "started", run_started: true },
+        { id: 502, well: "B01", status: "started", run_started: true },
+      ],
+    } as unknown as CellDetailOut);
+    cells.qcPreview.mockResolvedValue({
+      verdict: "fail",
+      cell_use_id: 501,
+      affected_samples: [],
+      requires_disposition: false,
+      total_complex_ul: 20,
+      repeat_safe_min_ul: 8,
+    } as QcPreviewOut);
+    cells.qcCommit.mockResolvedValue({} as QcCommitOut);
+    const well = makeReviewWell({ match: makeReviewMatch({ cell_id: 77, cell_use_id: 501 }) });
+    const { user } = renderSection(makeReview({ pending: [well] }));
+
+    await user.click(screen.getByRole("button", { name: "Confirm fail…" }));
+    expect(await screen.findByText(/Fail \/ Fail-and-Stop act on Use 1 \(well A01\)\./)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /^Fail cell/ }));
+    await waitFor(() => expect(cells.qcPreview).toHaveBeenCalledWith(77, { verdict: "fail", cell_use_id: 501 }));
   });
 
   it("Confirm fail disabled, with the reason, for a use that can't be failed yet", () => {
