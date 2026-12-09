@@ -11,6 +11,7 @@ import type { GridSelection } from "@/components/scheduler/useGridSelection";
 import type { SlotSelection } from "@/components/scheduler/useSlotSelection";
 import { makeRun, makeStage } from "@/test/factories";
 import { renderHookWithProviders } from "@/test/render";
+import { inTimeZone } from "@/test/timeZone";
 import type { ScheduleNoteOut } from "@/types/scheduleNote";
 import type { AutoFillResponse, RunDesignState } from "@/types/schedulerGrid";
 import { localWallTimeToUtcParts } from "@/utils/calendarDates";
@@ -234,6 +235,24 @@ describe("Autoschedule", () => {
       start_minute: utc.minute,
     });
     expect(selection.clear).toHaveBeenCalled();
+  });
+
+  describe("in British Summer Time", () => {
+    inTimeZone("Europe/London");
+
+    it("sends the 09:00 load hour as UTC for the earliest selected day, across the change back to GMT", async () => {
+      scheduler.autoFill.mockResolvedValue(filled({ placed_sample_ids: [1] }));
+      // 24 Oct is still BST (09:00 = 08:00 UTC); 26 Oct is GMT (09:00 = 09:00 UTC). The earliest day decides.
+      const cells = [
+        { instrument_serial: "84001", load_date: "2026-10-26" },
+        { instrument_serial: "84001", load_date: "2026-10-24" },
+      ];
+      const { result } = setup({ selectedCells: cells });
+
+      act(() => result.current.onAutoSchedule());
+      await waitFor(() => expect(scheduler.autoFill).toHaveBeenCalled());
+      expect(scheduler.autoFill).toHaveBeenCalledWith(expect.objectContaining({ start_hour: 8, start_minute: 0 }));
+    });
   });
 
   it("names the samples left in the backlog and the flags, as a warning", async () => {

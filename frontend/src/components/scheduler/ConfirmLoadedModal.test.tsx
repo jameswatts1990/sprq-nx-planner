@@ -5,6 +5,7 @@ import { ApiError } from "@/api/client";
 import { cyclesApi } from "@/api/cycles";
 import { makeRun } from "@/test/factories";
 import { renderWithProviders } from "@/test/render";
+import { inTimeZone } from "@/test/timeZone";
 import { localWallTimeToUtcParts } from "@/utils/calendarDates";
 import { getOperatorName, setOperatorName } from "@/utils/operatorName";
 
@@ -125,5 +126,22 @@ describe("ConfirmLoadedModal", () => {
     expect(await screen.findByText(/Already used by/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Revio 84002, 30 Nov 2026" }).getAttribute("href")).toBe("/history/runs/7");
     expect(api.runNameCheck).toHaveBeenCalledWith("TRACTION-RUN-1", 42);
+  });
+});
+
+describe("ConfirmLoadedModal in British Summer Time", () => {
+  inTimeZone("Europe/London");
+
+  it("sends 14:30 on the lab's clock as 13:30 UTC", async () => {
+    setOperatorName("Sam");
+    api.updateStatus.mockResolvedValue(makeRun());
+    const { user, onClose } = setup({ loadDate: "2026-07-07" });
+
+    await user.clear(timeField());
+    await user.type(timeField(), "14:30");
+    await user.click(confirm());
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(api.updateStatus).toHaveBeenCalledWith(42, expect.objectContaining({ start_hour: 13, start_minute: 30 }));
   });
 });
