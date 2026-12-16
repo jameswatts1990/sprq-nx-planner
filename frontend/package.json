@@ -1,7 +1,7 @@
 {
   "name": "runnx-frontend",
   "private": true,
-  "version": "0.79.9",
+  "version": "0.79.10",
   "description": "Web UI for RunNx, a scheduling LIMS for Revio SPRQ-Nx sequencing runs",
   "license": "MIT",
   "type": "module",
@@ -29,6 +29,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
